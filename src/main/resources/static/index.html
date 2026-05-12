@@ -1,105 +1,304 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en" data-theme="dark">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Resume Matcher</title>
-
-  <!-- Tailwind CDN -->
-  <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
-
-  <!-- Fonts & Icons -->
-  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
-
-  <link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MatchPro | AI Talent Intelligence</title>
+    <!-- Fonts: Outfit for headings, Inter for body -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
 </head>
+<body>
 
-<body class="bg-black text-white font-[Inter] min-h-screen">
+<div class="app-container">
+    <header class="glass-header">
+        <div class="header-content">
+            <div class="logo-area">
+                <div class="logo-icon"><span class="material-icons-round">auto_awesome</span></div>
+                <div class="logo-text">
+                    <h1>MatchPro</h1>
+                    <span>Intelligence</span>
+                </div>
+            </div>
+            <nav class="main-nav" id="mainNav">
+                <button class="nav-tab active" id="tab-candidate" onclick="switchTab('candidate')">
+                    <span class="material-icons-round">person</span> <span>Candidate</span>
+                </button>
+                <button class="nav-tab" id="tab-rankings" onclick="switchTab('rankings')">
+                    <span class="material-icons-round">sort</span> <span>Rankings</span>
+                    <span class="badge" id="rankBadge" style="display:none"></span>
+                </button>
+                <button class="nav-tab hidden" id="tab-results" onclick="switchTab('results')">
+                    <span class="material-icons-round">pie_chart</span> <span>Analysis</span>
+                </button>
+                <button class="nav-tab" id="tab-recruiter" onclick="switchTab('recruiter')">
+                    <span class="material-icons-round">corporate_fare</span> <span>Recruiter</span>
+                </button>
+            </nav>
+            <div class="header-actions">
+                <button class="icon-btn theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Toggle Theme">
+                    <span class="material-icons-round" id="themeIcon">light_mode</span>
+                </button>
+            </div>
+        </div>
+    </header>
 
-<header class="px-6 py-4">
-  <h1 class="text-3xl font-bold">Resume Matcher</h1>
-  <p class="text-slate-400 text-sm">Smart Screening Tool</p>
-</header>
+    <main class="main-content">
+        <!-- CANDIDATE TAB -->
+        <section id="page-candidate" class="page-section active">
+            <div class="section-header">
+                <h2>Candidate Profile</h2>
+                <p>Upload a resume and let AI match you with the best opportunities.</p>
+            </div>
+            
+            <div class="grid-layout">
+                <!-- Left Column: Upload -->
+                <div class="glass-panel">
+                    <div class="panel-header">
+                        <div class="panel-title">
+                            <span class="material-icons-round text-primary">cloud_upload</span>
+                            <h3>Import Resume</h3>
+                        </div>
+                    </div>
+                    <label id="dropZone" for="resumeFile" class="drop-zone">
+                        <input type="file" id="resumeFile" accept=".pdf,.doc,.docx" class="hidden" onchange="uploadResume()">
+                        <div class="drop-content">
+                            <div class="icon-circle"><span class="material-icons-round drop-icon" id="dropIcon">upload_file</span></div>
+                            <h4 id="dropText">Drag & drop or <span class="text-primary">browse</span></h4>
+                            <p>Supports PDF, DOC, DOCX up to 10MB</p>
+                        </div>
+                    </label>
 
-<main class="px-4 space-y-6">
+                    <div id="uploadPlaceholder" class="info-list">
+                        <div class="info-item">
+                            <div class="info-icon"><span class="material-icons-round">psychology</span></div>
+                            <div class="info-text">AI extracts your top skills instantly.</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-icon"><span class="material-icons-round">timeline</span></div>
+                            <div class="info-text">Automatically calculates your experience.</div>
+                        </div>
+                    </div>
 
-<!-- INPUT CARD -->
-<section class="bg-[#1C1C1E] rounded-3xl p-6 space-y-5">
+                    <div id="candidateInfo" class="candidate-card hidden">
+                        <div class="candidate-avatar">
+                            <span class="material-icons-round">person</span>
+                        </div>
+                        <div class="candidate-details">
+                            <h4 id="infoName">Candidate Name</h4>
+                            <div class="detail-row"><span class="material-icons-round">email</span> <span id="infoEmail"></span></div>
+                            <div class="detail-row"><span class="material-icons-round">phone</span> <span id="infoPhone"></span></div>
+                            <div class="detail-row"><span class="material-icons-round">school</span> <span id="infoEduc"></span></div>
+                        </div>
+                    </div>
+                </div>
 
-  <div>
-    <label class="text-xs uppercase text-slate-400">Resume Skills</label>
-    <textarea id="resumeSkills"
-      class="w-full mt-2 bg-slate-900 rounded-2xl p-4 text-sm"
-      rows="2"
-      placeholder="Java, Spring, SQL"></textarea>
-  </div>
+                <!-- Right Column: Analysis Engine -->
+                <div class="glass-panel">
+                    <div class="panel-header">
+                        <div class="panel-title">
+                            <span class="material-icons-round text-primary">memory</span>
+                            <h3>Analysis Engine</h3>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="resumeSkills">Extracted Skills <span class="hint">(editable)</span></label>
+                        <textarea id="resumeSkills" rows="4" placeholder="e.g. Java, Spring Boot, React..."></textarea>
+                    </div>
 
-  <div class="grid grid-cols-2 gap-4">
-    <div>
-      <label class="text-xs uppercase text-slate-400">Experience</label>
-      <input id="experience"
-        type="number"
-        class="w-full mt-2 bg-slate-900 rounded-2xl p-4 text-sm"
-        placeholder="2">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="experience">Experience (Years)</label>
+                            <input type="number" id="experience" min="0" placeholder="0">
+                        </div>
+                        <div class="form-group">
+                            <label for="candidateName">Name</label>
+                            <input type="text" id="candidateName" placeholder="Full Name">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="jobRole">Target Opportunity</label>
+                        <select id="jobRole">
+                            <option value="">Syncing jobs...</option>
+                        </select>
+                    </div>
+
+                    <div id="errorMsg" class="alert error hidden"></div>
+
+                    <div class="action-buttons">
+                        <button class="btn btn-primary" id="checkBtn" onclick="checkMatch()">
+                            <span class="material-icons-round">insights</span> Analyze Match
+                        </button>
+                        <button class="btn btn-secondary" id="rankBtn" onclick="rankAll()">
+                            <span class="material-icons-round">public</span> Global Ranking
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- RESULTS TAB -->
+        <section id="page-results" class="page-section hidden">
+            <div class="result-container glass-panel">
+                <div class="result-header">
+                    <div>
+                        <h2 id="resultJobTitle" class="gradient-text">Job Title</h2>
+                        <div id="statusBadge" class="badge">STATUS</div>
+                    </div>
+                    <div class="result-actions">
+                        <button class="icon-btn outline" onclick="exportPDF()" title="Export PDF"><span class="material-icons-round">picture_as_pdf</span></button>
+                        <button class="icon-btn outline" onclick="switchTab('candidate')" title="Close"><span class="material-icons-round">close</span></button>
+                    </div>
+                </div>
+
+                <div class="score-section">
+                    <div class="score-ring-container">
+                        <svg class="circular-chart" viewBox="0 0 36 36">
+                            <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                            <path class="circle" id="ringFill" stroke-dasharray="0, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                        </svg>
+                        <div class="score-content">
+                            <span id="scoreNum">0%</span>
+                            <small>Match Score</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="rejectReason" class="alert error hidden"></div>
+
+                <div class="skills-comparison">
+                    <div class="skills-box matched">
+                        <div class="box-header">
+                            <span class="material-icons-round text-success">check_circle</span>
+                            <h3>Matched Skills</h3>
+                        </div>
+                        <div id="matchedSkills" class="chip-container"></div>
+                    </div>
+                    <div class="skills-box missing">
+                        <div class="box-header">
+                            <span class="material-icons-round text-error">cancel</span>
+                            <h3>Missing Skills</h3>
+                        </div>
+                        <div id="missingSkills" class="chip-container"></div>
+                    </div>
+                </div>
+
+                <div id="roadmapSection" class="roadmap-section hidden">
+                    <div class="roadmap-header">
+                        <span class="material-icons-round text-accent">school</span>
+                        <h3>Career Roadmap</h3>
+                    </div>
+                    <p class="roadmap-subtitle">Recommended skills to learn for this role:</p>
+                    <div id="roadmapItems" class="roadmap-grid"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- RANKINGS TAB -->
+        <section id="page-rankings" class="page-section hidden">
+            <div class="section-header">
+                <h2>Competitive Pulse</h2>
+                <p id="rankingsSubtitle">Rankings against available jobs.</p>
+            </div>
+            <div id="rankingsList" class="rankings-grid"></div>
+        </section>
+
+        <!-- RECRUITER TAB -->
+        <section id="page-recruiter" class="page-section hidden">
+            <div class="section-header">
+                <h2>Recruiter Dashboard</h2>
+                <p>Manage job pipelines and view screening history.</p>
+            </div>
+
+            <div class="grid-layout">
+                <div class="glass-panel pipeline-panel">
+                    <div class="panel-header">
+                        <div class="panel-title">
+                            <span class="material-icons-round text-primary">view_kanban</span>
+                            <h3>Pipelines</h3>
+                        </div>
+                        <button class="btn btn-primary small" onclick="openJobModal()">
+                            <span class="material-icons-round">add</span> New Job
+                        </button>
+                    </div>
+                    <div class="table-container" id="jobsTable"></div>
+                </div>
+
+                <div class="glass-panel audit-panel">
+                    <div class="panel-header">
+                        <div class="panel-title">
+                            <span class="material-icons-round text-primary">history</span>
+                            <h3>Audit Log</h3>
+                        </div>
+                        <button class="icon-btn text-error outline" onclick="clearHistory()" title="Clear History">
+                            <span class="material-icons-round">delete_sweep</span>
+                        </button>
+                    </div>
+                    <div class="table-container" id="historyTable"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+</div>
+
+<!-- MODALS & OVERLAYS -->
+<div id="jobModal" class="modal-overlay hidden" onclick="closeJobModal(event)">
+    <div class="modal-content glass-panel">
+        <div class="modal-header">
+            <h3 id="modalTitle">Pipeline Configuration</h3>
+            <button class="icon-btn" onclick="closeJobModal()"><span class="material-icons-round">close</span></button>
+        </div>
+        <div class="modal-body">
+            <input type="hidden" id="modalJobId">
+            <div class="form-group">
+                <label>Job Title</label>
+                <input type="text" id="modalJobTitle" placeholder="e.g. Senior Java Dev">
+            </div>
+            <div class="form-group">
+                <label>Must-Have Skills (comma separated)</label>
+                <input type="text" id="modalMustHave" placeholder="java, spring boot, sql">
+            </div>
+            <div class="form-group">
+                <label>Nice-To-Have Skills (comma separated)</label>
+                <input type="text" id="modalNiceToHave" placeholder="docker, aws, kubernetes">
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Min Experience (Yrs)</label>
+                    <input type="number" id="modalMinExp" min="0" placeholder="0">
+                </div>
+                <div class="form-group">
+                    <label>Match Threshold (%)</label>
+                    <input type="number" id="modalThreshold" min="0" max="100" placeholder="60">
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="closeJobModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="saveJob()">Save Pipeline</button>
+            </div>
+        </div>
     </div>
+</div>
 
-    <div>
-      <label class="text-xs uppercase text-slate-400">Job Role</label>
-      <select id="jobRole"
-        class="w-full mt-2 bg-slate-900 rounded-2xl p-4 text-sm">
-        <option value="">Select Job Role</option>
-        <option value="Java Developer">Java Developer</option>
-        <option value="Backend Engineer">Backend Engineer</option>
-        <option value="Full Stack Developer">Full Stack Developer</option>
-      </select>
+<div id="loadingOverlay" class="global-overlay hidden">
+    <div class="loader-content">
+        <div class="spinner"></div>
+        <p>AI Engine Working...</p>
     </div>
-  </div>
+</div>
 
-  <button onclick="checkMatch()"
-    class="w-full bg-blue-600 py-4 rounded-2xl font-bold flex justify-center gap-2">
-    <span>Check Match</span>
-    <span class="material-icons">bolt</span>
-  </button>
-
-  <p id="errorMsg"
-     class="hidden text-red-400 text-sm mt-3 text-center font-medium">
-  </p>
-
-</section>
-
-<!-- RESULT SECTION -->
-<section id="resultSection" class="hidden space-y-4">
-
-  <div class="flex justify-between items-center">
-    <h2 class="text-xl font-bold">Analysis Result</h2>
-    <span id="statusBadge"
-      class="px-3 py-1 rounded-full text-xs font-bold"></span>
-  </div>
-
-  <div class="bg-[#1C1C1E] p-6 rounded-3xl">
-    <p class="text-sm text-slate-400">Match Score</p>
-    <p id="matchScore" class="text-3xl font-black">0%</p>
-    <p id="jobTitle" class="text-xs text-green-400 mt-1"></p>
-  </div>
-
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-
-    <div class="bg-[#1C1C1E] p-5 rounded-3xl">
-      <h3 class="font-bold mb-3">Matched Skills</h3>
-      <div id="matchedSkills" class="flex flex-wrap gap-2"></div>
+<div id="celebrationOverlay" class="global-overlay hidden">
+    <div class="celebration-box glass-panel">
+        <div class="icon-circle success"><span class="material-icons-round">verified</span></div>
+        <h2>Excellent Match!</h2>
+        <p>Candidate is a great fit for this role.</p>
     </div>
-
-    <div class="bg-[#1C1C1E] p-5 rounded-3xl">
-      <h3 class="font-bold mb-3">Missing Skills</h3>
-      <div id="missingSkills" class="flex flex-wrap gap-2"></div>
-    </div>
-
-  </div>
-
-</section>
-
-</main>
+</div>
 
 <script src="script.js"></script>
 </body>

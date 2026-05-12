@@ -1,43 +1,14 @@
-body {
-    font-family: Arial, sans-serif;
-    background: #f4f7fa;
+.skill-chip {
+  padding: 6px 12px;
+  border-radius: 12px;
+  font-size: 12px;
+  background: #2a2a2e;
 }
-
-.page {
-    max-width: 600px;
-    margin: 50px auto;
+.accepted {
+  background: rgba(34,197,94,0.2);
+  color: #22c55e;
 }
-
-.card {
-    background: white;
-    padding: 20px;
-    border-radius: 8px;
-    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
-}
-
-input {
-    width: 100%;
-    padding: 10px;
-    margin: 10px 0;
-}
-
-button {
-    background: #006e7a;
-    color: white;
-    padding: 12px;
-    border: none;
-    width: 100%;
-    cursor: pointer;
-    border-radius: 5px;
-}
-
-button:hover {
-    background: #004d55;
-}
-
-pre {
-    background: #eef2f3;
-    padding: 15px;
-    margin-top: 15px;
-    white-space: pre-wrap;
+.rejected {
+  background: rgba(239,68,68,0.2);
+  color: #ef4444;
 }

@@ -12,6 +12,12 @@ public class Resume {
 
     private String name;
 
+    // Auto-extracted candidate info
+    private String candidateName;
+    private String email;
+    private String phone;
+    private String education;
+
     @Column(length = 4000)
     private String skills;
 
@@ -25,35 +31,27 @@ public class Resume {
         this.experience = experience;
     }
 
-    public Long getId() {
-        return id;
-    }
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
 
-    public void setId(Long id) {
-        this.id = id;
-    }
+    public String getName() { return name; }
+    public void setName(String name) { this.name = name; }
 
-    public String getName() {
-        return name;
-    }
+    public String getCandidateName() { return candidateName; }
+    public void setCandidateName(String candidateName) { this.candidateName = candidateName; }
 
-    public void setName(String name) {
-        this.name = name;
-    }
+    public String getEmail() { return email; }
+    public void setEmail(String email) { this.email = email; }
 
-    public String getSkills() {
-        return skills;
-    }
+    public String getPhone() { return phone; }
+    public void setPhone(String phone) { this.phone = phone; }
 
-    public void setSkills(String skills) {
-        this.skills = skills;
-    }
+    public String getEducation() { return education; }
+    public void setEducation(String education) { this.education = education; }
 
-    public int getExperience() {
-        return experience;
-    }
+    public String getSkills() { return skills; }
+    public void setSkills(String skills) { this.skills = skills; }
 
-    public void setExperience(int experience) {
-        this.experience = experience;
-    }
+    public int getExperience() { return experience; }
+    public void setExperience(int experience) { this.experience = experience; }
 }

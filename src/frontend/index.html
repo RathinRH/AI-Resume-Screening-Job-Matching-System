@@ -1,27 +1,135 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
+
 <head>
-    <meta charset="UTF-8">
-    <title>Smart Resume Screening</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Resume Matcher</title>
+
+    <!-- Tailwind CDN -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+
     <link rel="stylesheet" href="style.css">
 </head>
-<body>
 
-<div class="page">
-    <h1>Smart Resume Screening & Job Matching</h1>
+<body class="bg-black text-white font-[Inter] min-h-screen">
 
-    <div class="card">
-        <h2>Check Resume Match</h2>
+    <header class="px-6 py-4">
+        <h1 class="text-3xl font-bold">Resume Matcher</h1>
+        <p class="text-slate-400 text-sm">Smart Screening Tool</p>
+    </header>
 
-        <label>Resume ID</label>
-        <input type="number" id="resumeId" placeholder="Enter Resume ID (eg: 1)">
+    <main class="px-4 space-y-6">
 
-        <button onclick="checkMatch()">Check Match</button>
+        <!-- INPUT CARD -->
+        <section class="bg-[#1C1C1E] rounded-3xl p-6 space-y-5">
 
-        <pre id="result"></pre>
-    </div>
-</div>
+            <div class="space-y-4">
+                <div>
+                    <label class="text-xs uppercase text-slate-400">Upload Resume (PDF/DOCX)</label>
+                    <div class="mt-2 flex items-center gap-3 relative">
+                        <input type="file" id="resumeFile" accept=".pdf,.doc,.docx" class="hidden"
+                            onchange="uploadResume()">
+                        <label id="uploadArea" for="resumeFile"
+                            class="flex-1 cursor-pointer bg-slate-800 border-2 border-dashed border-slate-700 rounded-2xl p-4 text-sm text-slate-400 hover:border-blue-500 hover:text-white transition-all text-center flex items-center justify-center gap-2">
+                            <span id="uploadIcon" class="material-icons text-slate-500 text-base">upload_file</span>
+                            <span id="fileName">Select or Drop Resume</span>
+                        </label>
+                        <div id="uploadSuccess"
+                            class="hidden absolute -right-2 -top-2 bg-green-500 text-white rounded-full p-1 shadow-lg ring-4 ring-black">
+                            <span class="material-icons text-[10px] block">check</span>
+                        </div>
+                    </div>
+                </div>
 
-<script src="app.js"></script>
+                <div>
+                    <label class="text-xs uppercase text-slate-400">Resume Skills</label>
+                    <textarea id="resumeSkills" class="w-full mt-2 bg-slate-900 rounded-2xl p-4 text-sm" rows="2"
+                        placeholder="Java, Spring, SQL"></textarea>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="text-xs uppercase text-slate-400">Experience</label>
+                    <input id="experience" type="number" class="w-full mt-2 bg-slate-900 rounded-2xl p-4 text-sm"
+                        placeholder="2">
+                </div>
+
+                <div>
+                    <label class="text-xs uppercase text-slate-400">Job Role</label>
+                    <select id="jobRole" class="w-full mt-2 bg-slate-900 rounded-2xl p-4 text-sm">
+                        <option value="">Select Job Role</option>
+                        <option value="Java Developer">Java Developer</option>
+                        <option value="Backend Engineer">Backend Engineer</option>
+                        <option value="Frontend Developer">Frontend Developer</option>
+                        <option value="Full Stack Developer">Full Stack Developer</option>
+                        <option value="Data Scientist">Data Scientist</option>
+                        <option value="DevOps Engineer">DevOps Engineer</option>
+                        <option value="Python Developer">Python Developer</option>
+                        <option value="QA Automation Engineer">QA Automation Engineer</option>
+                        <option value="Mobile App Developer">Mobile App Developer</option>
+                        <option value="Cyber Security Analyst">Cyber Security Analyst</option>
+                        <option value="Data Analyst">Data Analyst</option>
+                        <option value="AI/ML Engineer">AI/ML Engineer</option>
+                    </select>
+                </div>
+            </div>
+
+            <div
+                class="px-4 py-2 bg-blue-900/20 border border-blue-800 rounded-xl text-[11px] text-blue-300 flex items-center gap-2">
+                <span class="material-icons text-sm">info</span>
+                <span>Selection Criteria: <strong>60% Match</strong> + <strong>Required Experience</strong></span>
+            </div>
+
+            <button onclick="checkMatch()"
+                class="w-full bg-blue-600 py-4 rounded-2xl font-bold flex justify-center gap-2">
+                <span>Check Match</span>
+                <span class="material-icons">bolt</span>
+            </button>
+
+            <p id="errorMsg" class="hidden text-red-400 text-sm mt-3 text-center font-medium">
+            </p>
+
+        </section>
+
+        <!-- RESULT SECTION -->
+        <section id="resultSection" class="hidden space-y-4 pb-10">
+
+            <div class="flex justify-between items-center">
+                <h2 class="text-xl font-bold">Analysis Result</h2>
+                <span id="statusBadge" class="px-3 py-1 rounded-full text-xs font-bold"></span>
+            </div>
+
+            <div class="bg-[#1C1C1E] p-6 rounded-3xl">
+                <p class="text-sm text-slate-400">Match Score</p>
+                <p id="matchScore" class="text-3xl font-black">0%</p>
+                <p id="jobTitle" class="text-xs text-green-400 mt-1"></p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+                <div class="bg-[#1C1C1E] p-5 rounded-3xl">
+                    <h3 class="font-bold mb-3">Matched Skills</h3>
+                    <div id="matchedSkills" class="flex flex-wrap gap-2"></div>
+                </div>
+
+                <div class="bg-[#1C1C1E] p-5 rounded-3xl">
+                    <h3 class="font-bold mb-3">Missing Skills</h3>
+                    <div id="missingSkills" class="flex flex-wrap gap-2"></div>
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <script src="script.js"></script>
 </body>
+
 </html>
